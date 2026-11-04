@@ -13,6 +13,7 @@ import {
   SVC_META,
   SVC_ORDER,
   TRANSPORTE_CAMBIO_PARADA_TITULO,
+  TRANSPORTE_BOLETO_COMBINADO_TITULO,
   MOTIVOS_CAMBIO_PARADA,
   EMPRESAS_TRANSPORTE,
   LINEAS_SOL_BUS,
@@ -71,6 +72,7 @@ type State = {
   paradaAhora: string;
   motivos: string[];
   explayarse: string;
+  tarjeta: string;
 };
 
 const INIT: State = {
@@ -88,7 +90,33 @@ const INIT: State = {
   paradaAhora: "",
   motivos: [],
   explayarse: "",
+  tarjeta: "",
 };
+
+// Número de tarjeta SUBE: solo dígitos (se toleran espacios/guiones al tipear).
+function soloDigitos(v: string): string {
+  return v.replace(/\D/g, "");
+}
+
+function tarjetaValida(v: string): boolean {
+  const n = soloDigitos(v).length;
+  return n >= 8 && n <= 20;
+}
+
+function construirDescripcionBoletoCombinado(s: {
+  tarjeta: string;
+  empresa: EmpresaTransporte | "";
+  linea: string;
+  explayarse: string;
+}): string {
+  const partes: string[] = [`Tarjeta SUBE N°: ${soloDigitos(s.tarjeta)}`];
+  const emp = EMPRESAS_TRANSPORTE.find((e) => e.value === s.empresa)?.label;
+  if (emp) partes.push(`Empresa: ${emp}`);
+  if (s.linea.trim()) partes.push(`Línea: ${s.linea.trim()}`);
+  partes.push("Solicita revisión del boleto combinado y, de corresponder, reintegro.");
+  if (s.explayarse.trim()) partes.push(`Detalle: ${s.explayarse.trim()}`);
+  return partes.join("\n");
+}
 
 function construirDescripcionCambioParada(s: {
   linea: string;
@@ -537,11 +565,24 @@ function PasoDetalle({
   const m = SVC_META[svc];
   const esCambioParada =
     svc === "transporte" && state.titulo === TRANSPORTE_CAMBIO_PARADA_TITULO;
+  const esBoletoCombinado =
+    svc === "transporte" && state.titulo === TRANSPORTE_BOLETO_COMBINADO_TITULO;
   const puede = esCambioParada
     ? state.linea.trim().length >= 1 &&
       state.paradaAhora.trim().length >= 3 &&
       state.motivos.length >= 1
-    : state.titulo.trim().length >= 3 && state.descripcion.trim().length >= 5;
+    : esBoletoCombinado
+      ? tarjetaValida(state.tarjeta)
+      : state.titulo.trim().length >= 3 && state.descripcion.trim().length >= 5;
+
+  // En el boleto combinado la descripción se arma a partir de los campos
+  // (tarjeta, empresa, línea, detalle) justo antes de pasar a revisar.
+  function continuar() {
+    if (esBoletoCombinado) {
+      setField("descripcion", construirDescripcionBoletoCombinado(state));
+    }
+    onSiguiente();
+  }
 
   function actualizarCambioParada(
     cambios: Partial<
@@ -563,8 +604,8 @@ function PasoDetalle({
     if (t === TRANSPORTE_CAMBIO_PARADA_TITULO) {
       // El cambio de parada es siempre sobre Sol Bus (así lo indica el propio mini-form).
       setField("empresa", "SOL_BUS");
-    } else if (esCambioParada) {
-      // Salir del mini-form de cambio de parada: no arrastrar la descripción compuesta.
+    } else if (esCambioParada || esBoletoCombinado) {
+      // Salir de un mini-form: no arrastrar la descripción compuesta.
       setField("descripcion", "");
     }
   }
@@ -777,6 +818,47 @@ function PasoDetalle({
             </label>
           </div>
         )}
+        {esBoletoCombinado ? (
+          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-paper-2 p-3">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-navy">
+                Número de tarjeta SUBE
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                value={state.tarjeta}
+                onChange={(e) =>
+                  setField("tarjeta", e.target.value.replace(/[^\d\s-]/g, "").slice(0, 28))
+                }
+                placeholder="Ej: 6061 2698 1234 5678"
+                className="w-full px-3 py-2.5 rounded-xl border border-line-strong bg-paper text-navy text-sm focus:outline-none focus:border-navy-2 focus:ring-2 focus:ring-navy-2/20"
+              />
+              <span className="text-[11px] text-muted">
+                Lo necesitamos para poder gestionar el reintegro del boleto. Es el número
+                largo que figura en el frente de la tarjeta.
+              </span>
+              {state.tarjeta.length > 0 && !tarjetaValida(state.tarjeta) && (
+                <span className="text-[11px] text-svc-red">
+                  Revisá el número: debe tener entre 8 y 20 dígitos.
+                </span>
+              )}
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-navy">
+                Contanos qué pasó <span className="text-muted font-normal">(opcional)</span>
+              </span>
+              <textarea
+                value={state.explayarse}
+                onChange={(e) => setField("explayarse", e.target.value.slice(0, 2000))}
+                rows={3}
+                placeholder="Fecha, línea, si te cobró dos veces o no descontó el combinado…"
+                className="w-full px-3 py-3 rounded-xl border border-line-strong bg-paper text-navy text-sm focus:outline-none focus:border-navy-2 focus:ring-2 focus:ring-navy-2/20 resize-none"
+              />
+            </label>
+          </div>
+        ) : (
         <label id="reclamo-campo-detalles" className="flex flex-col gap-1">
           <span className="text-xs font-semibold text-navy">
             Contanos más detalles
@@ -793,6 +875,7 @@ function PasoDetalle({
             {state.descripcion.length}/{DESCRIPCION_MAX}
           </span>
         </label>
+        )}
         </>
       )}
 
@@ -875,7 +958,7 @@ function PasoDetalle({
         )}
       </div>
 
-      <BotoneraPaso onAtras={onAtras} onSiguiente={onSiguiente} puede={puede} />
+      <BotoneraPaso onAtras={onAtras} onSiguiente={continuar} puede={puede} />
 
       <ZorritoTour
         storageKey="zorrito-tour-reclamo-detalle-v1"

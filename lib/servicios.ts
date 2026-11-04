@@ -9,6 +9,11 @@ export type SvcKey = "residuos" | "energia" | "agua" | "transporte";
 export const TRANSPORTE_CAMBIO_PARADA_TITULO =
   "Cambio de parada o lugar de levantamiento (Sol Bus)";
 
+// Situación puntual de Transporte: el boleto combinado no se descuenta / no
+// funciona. Dispara un mini-form en el wizard que exige el número de tarjeta
+// SUBE, necesario para gestionar luego el eventual reintegro.
+export const TRANSPORTE_BOLETO_COMBINADO_TITULO = "BOLETO COMBINADO NO FUNCIONA";
+
 export const MOTIVOS_CAMBIO_PARADA = [
   "Sin señalización",
   "Parada poco segura",
@@ -112,6 +117,7 @@ export const SVC_META: Record<
       "Frecuencia irregular",
       "Mal estado de la unidad",
       "Cartel o parada dañada",
+      TRANSPORTE_BOLETO_COMBINADO_TITULO,
       TRANSPORTE_CAMBIO_PARADA_TITULO,
     ],
   },
