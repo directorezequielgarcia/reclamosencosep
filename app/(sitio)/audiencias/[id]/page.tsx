@@ -339,8 +339,11 @@ export default async function AudienciaDetallePublico({
               <Field label="Correo electrónico *" full>
                 <input name="email" type="email" required autoComplete="email" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
               </Field>
-              <Field label="Foto del DNI (frente) *" full>
-                <FotoDniInput />
+              <Field label="Seleccionar foto del DNI (frente) *">
+                <FotoDniInput name="fotoDni" />
+              </Field>
+              <Field label="Seleccionar foto del DNI (dorso) *">
+                <FotoDniInput name="fotoDniDorso" />
               </Field>
               <div className="sm:col-span-2">
                 <div className="flex flex-col sm:flex-row gap-2">

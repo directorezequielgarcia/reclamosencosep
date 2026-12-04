@@ -263,14 +263,19 @@ export default async function AudienciaAdminDetalle({
                 <span className="font-mono text-muted">DNI {i.dni}</span>
                 <span className="text-muted text-xs">{i.email}</span>
                 {i.telefono && <span className="text-muted text-xs">· {i.telefono}</span>}
-                {(i.borrador || !i.fotoDniUrl) && (
+                {(i.borrador || !i.fotoDniUrl || !i.fotoDniDorsoUrl) && (
                   <span className="text-[10px] uppercase font-bold text-svc-red border border-svc-red/40 rounded-full px-2 py-0.5">
                     {i.borrador ? "Borrador" : "Sin foto DNI"}
                   </span>
                 )}
                 {i.fotoDniUrl && (
                   <a href={i.fotoDniUrl} target="_blank" rel="noopener noreferrer" className="text-xs underline text-navy">
-                    Ver foto DNI
+                    DNI frente
+                  </a>
+                )}
+                {i.fotoDniDorsoUrl && (
+                  <a href={i.fotoDniDorsoUrl} target="_blank" rel="noopener noreferrer" className="text-xs underline text-navy">
+                    DNI dorso
                   </a>
                 )}
                 <span className="ml-auto text-xs text-muted">

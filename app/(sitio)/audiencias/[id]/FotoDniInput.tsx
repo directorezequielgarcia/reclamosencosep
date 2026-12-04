@@ -5,7 +5,7 @@ import { useState } from "react";
 const MAX_LADO = 1600;
 
 /** Input de foto del DNI: reduce la imagen en el navegador (el límite del servidor es 4 MB). */
-export default function FotoDniInput() {
+export default function FotoDniInput({ name = "fotoDni" }: { name?: string }) {
   const [estado, setEstado] = useState<string>("");
 
   async function alElegir(e: React.ChangeEvent<HTMLInputElement>) {
@@ -28,7 +28,7 @@ export default function FotoDniInput() {
         canvas.toBlob(r, "image/jpeg", 0.85),
       );
       if (!blob) throw new Error("sin blob");
-      const nuevo = new File([blob], "dni.jpg", { type: "image/jpeg" });
+      const nuevo = new File([blob], `${name}.jpg`, { type: "image/jpeg" });
       const dt = new DataTransfer();
       dt.items.add(nuevo);
       input.files = dt.files;
@@ -46,7 +46,7 @@ export default function FotoDniInput() {
   return (
     <>
       <input
-        name="fotoDni"
+        name={name}
         type="file"
         accept="image/*"
         onChange={alElegir}

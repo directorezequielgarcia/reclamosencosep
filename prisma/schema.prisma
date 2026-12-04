@@ -783,7 +783,8 @@ model InscripcionAudiencia {
   nombre      String           // nombre completo (el campo apellido queda vacío en altas nuevas)
   apellido    String           @default("")
   dni         String
-  fotoDniUrl  String?          // foto del DNI subida por el inscripto
+  fotoDniUrl  String?          // foto del DNI (frente) subida por el inscripto
+  fotoDniDorsoUrl String?      // foto del DNI (dorso)
   borrador    Boolean          @default(false) // guardada sin completar (p. ej. falta la foto del DNI)
   email       String
   telefono    String?

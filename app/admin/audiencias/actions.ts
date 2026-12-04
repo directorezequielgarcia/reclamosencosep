@@ -201,10 +201,14 @@ export async function inscribirseAudiencia(formData: FormData) {
 
   const foto = formData.get("fotoDni");
   const hayFoto = foto instanceof File && foto.size > 0;
+  const dorso = formData.get("fotoDniDorso");
+  const hayDorso = dorso instanceof File && dorso.size > 0;
   if (!borrador) {
     const c = DatosCompletos.safeParse({ nombre: d.nombre, telefono: d.telefono });
     if (!c.success) throw new Error("Completá nombre completo y teléfono");
-    if (!hayFoto) throw new Error("Adjuntá la foto de tu DNI o guardá un borrador");
+    if (!hayFoto || !hayDorso) {
+      throw new Error("Adjuntá las fotos del DNI (frente y dorso) o guardá un borrador");
+    }
   }
 
   const yaExiste = await prisma.inscripcionAudiencia.findUnique({
@@ -218,6 +222,7 @@ export async function inscribirseAudiencia(formData: FormData) {
   }
 
   const subida = hayFoto ? await guardarFotoDniAudiencia(d.audienciaId, foto) : null;
+  const subidaDorso = hayDorso ? await guardarFotoDniAudiencia(d.audienciaId, dorso) : null;
 
   const ins = await prisma.inscripcionAudiencia.create({
     data: {
@@ -226,6 +231,7 @@ export async function inscribirseAudiencia(formData: FormData) {
       apellido: "",
       dni: d.dni,
       fotoDniUrl: subida?.url ?? null,
+      fotoDniDorsoUrl: subidaDorso?.url ?? null,
       email: d.email,
       telefono: d.telefono || null,
       comentario: d.comentario ?? null,
@@ -272,14 +278,17 @@ export async function actualizarInscripcion(formData: FormData) {
 
   const foto = formData.get("fotoDni");
   const hayFoto = foto instanceof File && foto.size > 0;
+  const dorso = formData.get("fotoDniDorso");
+  const hayDorso = dorso instanceof File && dorso.size > 0;
   if (!borrador) {
     const c = DatosCompletos.safeParse({ nombre, telefono });
     if (!c.success) throw new Error("Completá nombre completo y teléfono");
-    if (!hayFoto && !ins.fotoDniUrl) {
-      throw new Error("Adjuntá la foto de tu DNI o guardá un borrador");
+    if ((!hayFoto && !ins.fotoDniUrl) || (!hayDorso && !ins.fotoDniDorsoUrl)) {
+      throw new Error("Adjuntá las fotos del DNI (frente y dorso) o guardá un borrador");
     }
   }
   const subida = hayFoto ? await guardarFotoDniAudiencia(ins.audienciaId, foto) : null;
+  const subidaDorso = hayDorso ? await guardarFotoDniAudiencia(ins.audienciaId, dorso) : null;
 
   await prisma.inscripcionAudiencia.update({
     where: { id },
@@ -290,6 +299,7 @@ export async function actualizarInscripcion(formData: FormData) {
       email,
       comentario: comentario || null,
       ...(subida ? { fotoDniUrl: subida.url } : {}),
+      ...(subidaDorso ? { fotoDniDorsoUrl: subidaDorso.url } : {}),
       borrador,
     },
   });

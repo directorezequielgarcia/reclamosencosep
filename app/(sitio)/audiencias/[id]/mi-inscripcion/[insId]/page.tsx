@@ -67,11 +67,17 @@ export default async function MiInscripcion({
               <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">Correo electrónico *</span>
               <input name="email" type="email" required defaultValue={ins.email} className={INPUT} />
             </label>
-            <label className="flex flex-col gap-1 sm:col-span-2">
+            <label className="flex flex-col gap-1">
               <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">
-                Foto del DNI (frente) * {ins.fotoDniUrl ? "— ya cargada, subí otra solo si querés reemplazarla" : "— todavía falta"}
+                Foto del DNI (frente) * {ins.fotoDniUrl ? "— ya cargada" : "— falta"}
               </span>
-              <FotoDniInput />
+              <FotoDniInput name="fotoDni" />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">
+                Foto del DNI (dorso) * {ins.fotoDniDorsoUrl ? "— ya cargada" : "— falta"}
+              </span>
+              <FotoDniInput name="fotoDniDorso" />
             </label>
             <div className="sm:col-span-2 flex flex-col sm:flex-row gap-2">
               <SubmitButton name="accion" value="confirmar" className="flex-1 px-5 py-3 rounded-xl bg-svc-red text-white font-bold uppercase tracking-wider text-sm" pendingText="Enviando…">
