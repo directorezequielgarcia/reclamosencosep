@@ -1,3 +1,4 @@
+import FotoDniInput from "./FotoDniInput";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -8,7 +9,7 @@ import {
   audienciaPermiteInscripcion,
 } from "@/lib/audiencias";
 import { TONE_CLASS } from "@/lib/admin";
-import { inscribirseAudiencia } from "@/app/admin/audiencias/actions";
+import { inscribirseAudiencia, retomarInscripcion } from "@/app/admin/audiencias/actions";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { MigajasSitio, VolverInicio } from "@/components/ui/MigajasSitio";
 import { VideoEmbed } from "@/components/ui/VideoEmbed";
@@ -20,15 +21,15 @@ export default async function AudienciaDetallePublico({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ inscripto?: string }>;
+  searchParams: Promise<{ inscripto?: string; retomar?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
   const yaInscripto = sp.inscripto === "1";
+  const retomarError = sp.retomar === "error";
 
   const a = await prisma.audienciaPublica.findUnique({
     where: { id },
-    include: { _count: { select: { inscripciones: true } } },
   });
   if (!a) notFound();
 
@@ -53,6 +54,10 @@ export default async function AudienciaDetallePublico({
             { label: "Detalle" },
           ]}
         />
+        {a.imagenUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={a.imagenUrl} alt={a.titulo} className="w-full max-h-96 object-cover rounded-2xl border border-line" />
+        )}
         {/* DATOS CLAVE */}
         <section className="rounded-2xl border border-line bg-paper p-5">
           <div className="flex items-center gap-2 flex-wrap text-[11px]">
@@ -107,10 +112,6 @@ export default async function AudienciaDetallePublico({
                 hs
               </DatoClave>
             )}
-            <DatoClave label="Inscriptos">
-              {a._count.inscripciones}
-              {a.capacidad ? ` / ${a.capacidad}` : ""}
-            </DatoClave>
             {a.convocatoriaPublicadaEn && (
               <DatoClave label="Convocatoria publicada">
                 {a.convocatoriaPublicadaEn.toLocaleDateString("es-AR", {
@@ -326,38 +327,65 @@ export default async function AudienciaDetallePublico({
             </p>
             <form action={inscribirseAudiencia} className="grid sm:grid-cols-2 gap-3 mt-4">
               <input type="hidden" name="audienciaId" value={a.id} />
-              <Field label="Nombre *">
-                <input name="nombre" type="text" required className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
+              <Field label="Nombre completo *" full>
+                <input name="nombre" type="text" autoComplete="name" placeholder="Nombre y apellido" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
               </Field>
-              <Field label="Apellido *">
-                <input name="apellido" type="text" required className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
+              <Field label="N° de DNI * (solo números, sin puntos)">
+                <input name="dni" type="text" inputMode="numeric" pattern="[0-9]{6,9}" maxLength={9} required placeholder="Ej: 12345678" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
               </Field>
-              <Field label="DNI *">
-                <input name="dni" type="text" inputMode="numeric" required className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
+              <Field label="Teléfono *">
+                <input name="telefono" type="tel" autoComplete="tel" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
               </Field>
-              <Field label="Email *">
-                <input name="email" type="email" required className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
+              <Field label="Correo electrónico *" full>
+                <input name="email" type="email" required autoComplete="email" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
               </Field>
-              <Field label="Teléfono (opcional)">
-                <input name="telefono" type="tel" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
-              </Field>
-              <Field label="¿Querés hacer uso de la palabra?" full>
-                <textarea
-                  name="comentario"
-                  rows={2}
-                  placeholder="Si querés exponer en la audiencia, contanos brevemente el tema (opcional)."
-                  className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper resize-y"
-                />
+              <Field label="Foto del DNI (frente) *" full>
+                <FotoDniInput />
               </Field>
               <div className="sm:col-span-2">
-                <SubmitButton
-                  className="w-full px-5 py-3 rounded-xl bg-svc-red text-white font-bold uppercase tracking-wider text-sm shadow-md shadow-svc-red/30"
-                  pendingText="Enviando…"
-                >
-                  Confirmar inscripción
-                </SubmitButton>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <SubmitButton
+                    name="accion"
+                    value="confirmar"
+                    className="flex-1 px-5 py-3 rounded-xl bg-svc-red text-white font-bold uppercase tracking-wider text-sm shadow-md shadow-svc-red/30"
+                    pendingText="Enviando…"
+                  >
+                    Confirmar inscripción
+                  </SubmitButton>
+                  <SubmitButton
+                    name="accion"
+                    value="borrador"
+                    className="flex-1 px-5 py-3 rounded-xl border-2 border-navy text-navy font-bold uppercase tracking-wider text-sm"
+                    pendingText="Guardando…"
+                  >
+                    Guardar borrador
+                  </SubmitButton>
+                </div>
+                <p className="text-[11px] text-muted mt-2">
+                  Para confirmar se necesitan todos los datos y la foto del DNI.
+                  Si no la tenés a mano, guardá un borrador (solo DNI y correo) y completalo después.
+                </p>
               </div>
             </form>
+            <div id="retomar" className="mt-5 rounded-xl border border-line bg-paper p-4">
+              <h3 className="text-sm font-extrabold text-navy">Retomar mi inscripción</h3>
+              <p className="text-xs text-muted mt-1">
+                ¿Ya empezaste? Ingresá tu DNI y el correo que usaste para editarla o completarla.
+              </p>
+              {retomarError && (
+                <p className="text-xs text-svc-red mt-2 font-semibold">
+                  No encontramos una inscripción con esos datos.
+                </p>
+              )}
+              <form action={retomarInscripcion} className="grid sm:grid-cols-3 gap-2 mt-3 items-end">
+                <input type="hidden" name="audienciaId" value={a.id} />
+                <input name="dni" type="text" inputMode="numeric" required placeholder="N° de DNI" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
+                <input name="email" type="email" required placeholder="Correo" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
+                <SubmitButton className="px-4 py-2 rounded-lg bg-navy text-white font-bold text-sm" pendingText="Buscando…">
+                  Retomar
+                </SubmitButton>
+              </form>
+            </div>
             <p className="text-[11px] text-muted mt-3 leading-relaxed">
               También podés inscribirte presencialmente en Pasaje Valdivia N°
               435 (08:00–15:00), por mail a{" "}

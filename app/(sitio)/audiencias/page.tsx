@@ -11,7 +11,6 @@ export default async function AudienciasPublicasPage() {
   const audiencias = await prisma.audienciaPublica.findMany({
     where: { estado: { not: "CANCELADA" } },
     orderBy: { fecha: "desc" },
-    include: { _count: { select: { inscripciones: true } } },
   });
 
   return (
@@ -37,6 +36,10 @@ export default async function AudienciasPublicasPage() {
                   key={a.id}
                   className="rounded-2xl border border-line bg-paper p-5 hover:shadow transition"
                 >
+                  {a.imagenUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={a.imagenUrl} alt="" className="w-full h-44 object-cover rounded-xl mb-3" />
+                  )}
                   <div className="flex items-center gap-2 flex-wrap text-[11px]">
                     <span className={`inline-flex items-center uppercase tracking-wider font-bold rounded-full border px-2 py-0.5 ${TONE_CLASS[m.tone]}`}>
                       {m.label}
@@ -48,10 +51,7 @@ export default async function AudienciasPublicasPage() {
                   <h3 className="text-lg font-extrabold text-navy mt-1">{a.titulo}</h3>
                   <p className="text-sm text-navy mt-1 leading-relaxed">{a.descripcion}</p>
                   <div className="flex items-center justify-between mt-3 flex-wrap gap-2">
-                    <span className="text-xs text-muted">
-                      {a._count.inscripciones} inscripto{a._count.inscripciones === 1 ? "" : "s"}
-                      {a.capacidad ? ` · cupo ${a.capacidad}` : ""}
-                    </span>
+                    <span />
                     <Link
                       href={`/audiencias/${a.id}`}
                       className={`inline-flex items-center justify-center px-4 py-2 rounded-lg font-bold text-sm ${puede ? "bg-svc-red text-white" : "border border-line-strong text-navy"}`}

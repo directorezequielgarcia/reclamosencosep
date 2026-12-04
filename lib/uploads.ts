@@ -235,6 +235,40 @@ export async function guardarFotoReclamo(
   };
 }
 
+/** Foto del DNI de un inscripto a audiencia pública (imagen, máx 4 MB). */
+export async function guardarFotoDniAudiencia(
+  audienciaId: string,
+  file: File,
+): Promise<UploadedFile> {
+  if (file.size === 0) throw new Error("Archivo vacío");
+  if (file.size > MAX_DOC_BYTES) {
+    throw new Error(
+      `La foto es demasiado grande (máx ${MAX_DOC_BYTES / 1024 / 1024} MB)`,
+    );
+  }
+  if (!ALLOWED_IMAGE.has(file.type)) {
+    throw new Error("La foto del DNI debe ser una imagen (JPG, PNG o WebP)");
+  }
+  const nombre = `${randomUUID()}${extFromMime(file.type)}`;
+
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await put(`audiencias/${audienciaId}/dni/${nombre}`, file, {
+      access: "public",
+      contentType: file.type,
+    });
+    return { url: blob.url, mimeType: file.type, bytes: file.size };
+  }
+
+  const dir = path.join(UPLOAD_ROOT, "audiencias", audienciaId, "dni");
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, nombre), Buffer.from(await file.arrayBuffer()));
+  return {
+    url: `/uploads/audiencias/${audienciaId}/dni/${nombre}`,
+    mimeType: file.type,
+    bytes: file.size,
+  };
+}
+
 function extFromMime(mime: string): string {
   switch (mime) {
     case "image/jpeg":

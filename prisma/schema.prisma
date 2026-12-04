@@ -739,6 +739,7 @@ model AudienciaPublica {
   modalidad     ModalidadAudiencia
   estado        EstadoAudiencia     @default(PROGRAMADA)
   capacidad     Int?
+  imagenUrl     String?  // foto de portada de la audiencia
 
   // Expediente al que refiere la audiencia
   expedienteNumero String?
@@ -779,9 +780,11 @@ model InscripcionAudiencia {
   id          String           @id @default(cuid())
   audienciaId String
   audiencia   AudienciaPublica @relation(fields: [audienciaId], references: [id], onDelete: Cascade)
-  nombre      String
-  apellido    String
+  nombre      String           // nombre completo (el campo apellido queda vacío en altas nuevas)
+  apellido    String           @default("")
   dni         String
+  fotoDniUrl  String?          // foto del DNI subida por el inscripto
+  borrador    Boolean          @default(false) // guardada sin completar (p. ej. falta la foto del DNI)
   email       String
   telefono    String?
   comentario  String?

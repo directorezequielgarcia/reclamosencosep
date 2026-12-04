@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { guardarFotoDniAudiencia } from "@/lib/uploads";
 import { puedeGestionarAudienciasMedios } from "@/lib/admin";
 import type { EstadoAudiencia, ModalidadAudiencia } from "@prisma/client";
 
@@ -150,54 +151,152 @@ export async function actualizarMaterialAudiencia(formData: FormData) {
   revalidatePath(`/audiencias/${d.audienciaId}`);
 }
 
-const InscripcionSchema = z.object({
+const DatosCompletos = z.object({
+  nombre: z.string().trim().min(5, "Ingresá nombre y apellido").max(120),
+  telefono: z.string().trim().min(6).max(30),
+});
+const DatosBase = z.object({
   audienciaId: z.string().min(1),
-  nombre: z.string().min(2).max(80),
-  apellido: z.string().min(2).max(80),
   dni: z.string().min(6).max(15),
-  email: z.string().email(),
-  telefono: z.string().max(30).optional(),
+  email: z.string().trim().toLowerCase().email(),
+  nombre: z.string().trim().max(120).optional(),
+  telefono: z.string().trim().max(30).optional(),
   comentario: z.string().max(2000).optional(),
 });
 
-/** Acción pública: inscribirse a una audiencia. */
-export async function inscribirseAudiencia(formData: FormData) {
-  const parsed = InscripcionSchema.safeParse({
+function leerDatos(formData: FormData) {
+  return DatosBase.safeParse({
     audienciaId: formData.get("audienciaId"),
-    nombre: formData.get("nombre"),
-    apellido: formData.get("apellido"),
     dni: String(formData.get("dni") ?? "").replace(/\D/g, ""),
     email: formData.get("email"),
+    nombre: formData.get("nombre") || undefined,
     telefono: formData.get("telefono") || undefined,
     comentario: formData.get("comentario") || undefined,
   });
-  if (!parsed.success) throw new Error("Datos inválidos");
+}
 
-  const aud = await prisma.audienciaPublica.findUnique({
-    where: { id: parsed.data.audienciaId },
-  });
+async function audienciaAbierta(id: string) {
+  const aud = await prisma.audienciaPublica.findUnique({ where: { id } });
   if (!aud) throw new Error("Audiencia inexistente");
   if (aud.estado !== "ABIERTA_INSCRIPCION" && aud.estado !== "PROGRAMADA") {
     throw new Error("La inscripción está cerrada para esta audiencia");
   }
+  if (aud.inscripcionCierra && aud.inscripcionCierra.getTime() < Date.now()) {
+    throw new Error("La inscripción está cerrada para esta audiencia");
+  }
+  return aud;
+}
 
-  try {
-    await prisma.inscripcionAudiencia.create({
-      data: {
-        audienciaId: parsed.data.audienciaId,
-        nombre: parsed.data.nombre,
-        apellido: parsed.data.apellido,
-        dni: parsed.data.dni,
-        email: parsed.data.email,
-        telefono: parsed.data.telefono ?? null,
-        comentario: parsed.data.comentario ?? null,
-      },
-    });
-  } catch (e) {
-    throw new Error("Ya estás inscripto en esta audiencia con ese DNI");
+/**
+ * Acción pública: inscribirse a una audiencia.
+ * accion=borrador guarda sin exigir nombre, teléfono ni foto del DNI (solo DNI
+ * y correo); accion=confirmar exige todo y deja la inscripción completa.
+ */
+export async function inscribirseAudiencia(formData: FormData) {
+  const parsed = leerDatos(formData);
+  if (!parsed.success) throw new Error("Datos inválidos: revisá DNI y correo");
+  const d = parsed.data;
+  const borrador = formData.get("accion") === "borrador";
+  await audienciaAbierta(d.audienciaId);
+
+  const foto = formData.get("fotoDni");
+  const hayFoto = foto instanceof File && foto.size > 0;
+  if (!borrador) {
+    const c = DatosCompletos.safeParse({ nombre: d.nombre, telefono: d.telefono });
+    if (!c.success) throw new Error("Completá nombre completo y teléfono");
+    if (!hayFoto) throw new Error("Adjuntá la foto de tu DNI o guardá un borrador");
   }
 
-  revalidatePath(`/audiencias/${parsed.data.audienciaId}`);
-  revalidatePath(`/admin/audiencias/${parsed.data.audienciaId}`);
-  redirect(`/audiencias/${parsed.data.audienciaId}?inscripto=1`);
+  const yaExiste = await prisma.inscripcionAudiencia.findUnique({
+    where: { audienciaId_dni: { audienciaId: d.audienciaId, dni: d.dni } },
+    select: { id: true },
+  });
+  if (yaExiste) {
+    throw new Error(
+      "Ya hay una inscripción con ese DNI. Usá «Retomar mi inscripción» para completarla.",
+    );
+  }
+
+  const subida = hayFoto ? await guardarFotoDniAudiencia(d.audienciaId, foto) : null;
+
+  const ins = await prisma.inscripcionAudiencia.create({
+    data: {
+      audienciaId: d.audienciaId,
+      nombre: d.nombre ?? "",
+      apellido: "",
+      dni: d.dni,
+      fotoDniUrl: subida?.url ?? null,
+      email: d.email,
+      telefono: d.telefono || null,
+      comentario: d.comentario ?? null,
+      borrador,
+    },
+  });
+
+  revalidatePath(`/admin/audiencias/${d.audienciaId}`);
+  if (borrador) {
+    redirect(`/audiencias/${d.audienciaId}/mi-inscripcion/${ins.id}?guardado=1`);
+  }
+  redirect(`/audiencias/${d.audienciaId}?inscripto=1`);
+}
+
+/** Acción pública: volver a abrir una inscripción propia con DNI + correo. */
+export async function retomarInscripcion(formData: FormData) {
+  const audienciaId = String(formData.get("audienciaId") ?? "");
+  const dni = String(formData.get("dni") ?? "").replace(/\D/g, "");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const ins = audienciaId && dni
+    ? await prisma.inscripcionAudiencia.findUnique({
+        where: { audienciaId_dni: { audienciaId, dni } },
+      })
+    : null;
+  if (!ins || ins.email.trim().toLowerCase() !== email) {
+    redirect(`/audiencias/${audienciaId}?retomar=error#retomar`);
+  }
+  redirect(`/audiencias/${audienciaId}/mi-inscripcion/${ins.id}`);
+}
+
+/** Acción pública: editar/completar una inscripción propia. */
+export async function actualizarInscripcion(formData: FormData) {
+  const id = String(formData.get("inscripcionId") ?? "");
+  const ins = await prisma.inscripcionAudiencia.findUnique({ where: { id } });
+  if (!ins) throw new Error("Inscripción inexistente");
+  await audienciaAbierta(ins.audienciaId);
+
+  const borrador = formData.get("accion") === "borrador";
+  const nombre = String(formData.get("nombre") ?? "").trim();
+  const telefono = String(formData.get("telefono") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const comentario = String(formData.get("comentario") ?? "").trim();
+  if (!z.string().email().safeParse(email).success) throw new Error("Correo inválido");
+
+  const foto = formData.get("fotoDni");
+  const hayFoto = foto instanceof File && foto.size > 0;
+  if (!borrador) {
+    const c = DatosCompletos.safeParse({ nombre, telefono });
+    if (!c.success) throw new Error("Completá nombre completo y teléfono");
+    if (!hayFoto && !ins.fotoDniUrl) {
+      throw new Error("Adjuntá la foto de tu DNI o guardá un borrador");
+    }
+  }
+  const subida = hayFoto ? await guardarFotoDniAudiencia(ins.audienciaId, foto) : null;
+
+  await prisma.inscripcionAudiencia.update({
+    where: { id },
+    data: {
+      nombre,
+      apellido: "",
+      telefono: telefono || null,
+      email,
+      comentario: comentario || null,
+      ...(subida ? { fotoDniUrl: subida.url } : {}),
+      borrador,
+    },
+  });
+
+  revalidatePath(`/admin/audiencias/${ins.audienciaId}`);
+  if (borrador) {
+    redirect(`/audiencias/${ins.audienciaId}/mi-inscripcion/${id}?guardado=1`);
+  }
+  redirect(`/audiencias/${ins.audienciaId}?inscripto=1`);
 }

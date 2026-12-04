@@ -258,11 +258,21 @@ export default async function AudienciaAdminDetalle({
             {a.inscripciones.map((i) => (
               <li key={i.id} className="py-2 text-sm flex items-center gap-3">
                 <span className="font-semibold text-navy">
-                  {i.nombre} {i.apellido}
+                  {`${i.nombre} ${i.apellido}`.trim()}
                 </span>
                 <span className="font-mono text-muted">DNI {i.dni}</span>
                 <span className="text-muted text-xs">{i.email}</span>
                 {i.telefono && <span className="text-muted text-xs">· {i.telefono}</span>}
+                {(i.borrador || !i.fotoDniUrl) && (
+                  <span className="text-[10px] uppercase font-bold text-svc-red border border-svc-red/40 rounded-full px-2 py-0.5">
+                    {i.borrador ? "Borrador" : "Sin foto DNI"}
+                  </span>
+                )}
+                {i.fotoDniUrl && (
+                  <a href={i.fotoDniUrl} target="_blank" rel="noopener noreferrer" className="text-xs underline text-navy">
+                    Ver foto DNI
+                  </a>
+                )}
                 <span className="ml-auto text-xs text-muted">
                   {i.createdAt.toLocaleString("es-AR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                 </span>

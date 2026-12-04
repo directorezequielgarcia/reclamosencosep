@@ -10,6 +10,8 @@ export function SubmitButton({
   pendingText = "Enviando…",
   disabled = false,
   title,
+  name,
+  value,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -18,6 +20,8 @@ export function SubmitButton({
   // además del bloqueo automático mientras el server action está en vuelo.
   disabled?: boolean;
   title?: string;
+  name?: string;
+  value?: string;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -25,6 +29,8 @@ export function SubmitButton({
       type="submit"
       disabled={pending || disabled}
       title={title}
+      name={name}
+      value={value}
       className={`${className ?? ""} disabled:opacity-60 disabled:cursor-not-allowed`}
     >
       {pending ? pendingText : children}
