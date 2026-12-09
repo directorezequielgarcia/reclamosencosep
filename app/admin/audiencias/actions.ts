@@ -164,6 +164,12 @@ const DatosBase = z.object({
   comentario: z.string().max(2000).optional(),
 });
 
+/** Lee la modalidad de participación elegida; null si no eligió o el valor no es válido. */
+function leerParticipacion(formData: FormData): "PRESENCIAL" | "VIRTUAL" | null {
+  const p = String(formData.get("participacion") ?? "");
+  return p === "PRESENCIAL" || p === "VIRTUAL" ? p : null;
+}
+
 function leerDatos(formData: FormData) {
   return DatosBase.safeParse({
     audienciaId: formData.get("audienciaId"),
@@ -206,6 +212,9 @@ export async function inscribirseAudiencia(formData: FormData) {
   if (!borrador) {
     const c = DatosCompletos.safeParse({ nombre: d.nombre, telefono: d.telefono });
     if (!c.success) throw new Error("Completá nombre completo y teléfono");
+    if (!leerParticipacion(formData)) {
+      throw new Error("Elegí cómo vas a participar: Presencial o Virtual");
+    }
     if (!hayFoto || !hayDorso) {
       throw new Error("Adjuntá las fotos del DNI (frente y dorso) o guardá un borrador");
     }
@@ -235,6 +244,7 @@ export async function inscribirseAudiencia(formData: FormData) {
       email: d.email,
       telefono: d.telefono || null,
       comentario: d.comentario ?? null,
+      participacion: leerParticipacion(formData),
       borrador,
     },
   });
@@ -283,6 +293,9 @@ export async function actualizarInscripcion(formData: FormData) {
   if (!borrador) {
     const c = DatosCompletos.safeParse({ nombre, telefono });
     if (!c.success) throw new Error("Completá nombre completo y teléfono");
+    if (!leerParticipacion(formData)) {
+      throw new Error("Elegí cómo vas a participar: Presencial o Virtual");
+    }
     if ((!hayFoto && !ins.fotoDniUrl) || (!hayDorso && !ins.fotoDniDorsoUrl)) {
       throw new Error("Adjuntá las fotos del DNI (frente y dorso) o guardá un borrador");
     }
@@ -298,6 +311,7 @@ export async function actualizarInscripcion(formData: FormData) {
       telefono: telefono || null,
       email,
       comentario: comentario || null,
+      participacion: leerParticipacion(formData) ?? ins.participacion,
       ...(subida ? { fotoDniUrl: subida.url } : {}),
       ...(subidaDorso ? { fotoDniDorsoUrl: subidaDorso.url } : {}),
       borrador,

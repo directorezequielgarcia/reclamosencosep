@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { audienciaPermiteInscripcion } from "@/lib/audiencias";
 import { actualizarInscripcion } from "@/app/admin/audiencias/actions";
 import FotoDniInput from "../../FotoDniInput";
+import ParticipacionInput from "../../ParticipacionInput";
 
 export const metadata = { title: "Mi inscripción · ENCOSEP", robots: { index: false } };
 
@@ -67,6 +68,7 @@ export default async function MiInscripcion({
               <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">Correo electrónico *</span>
               <input name="email" type="email" required defaultValue={ins.email} className={INPUT} />
             </label>
+            <ParticipacionInput defaultValue={ins.participacion} />
             <label className="flex flex-col gap-1">
               <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">
                 Foto del DNI (frente) * {ins.fotoDniUrl ? "— ya cargada" : "— falta"}

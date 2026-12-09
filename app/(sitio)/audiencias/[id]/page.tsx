@@ -1,4 +1,5 @@
 import FotoDniInput from "./FotoDniInput";
+import ParticipacionInput from "./ParticipacionInput";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -339,6 +340,7 @@ export default async function AudienciaDetallePublico({
               <Field label="Correo electrónico *" full>
                 <input name="email" type="email" required autoComplete="email" className="px-3 py-2 rounded-lg border border-line-strong text-sm bg-paper" />
               </Field>
+              <ParticipacionInput />
               <Field label="Seleccionar foto del DNI (frente) *">
                 <FotoDniInput name="fotoDni" />
               </Field>

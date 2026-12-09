@@ -248,9 +248,27 @@ export default async function AudienciaAdminDetalle({
       </section>
 
       <section className="rounded-2xl border border-line bg-paper p-5">
-        <h2 className="text-base font-extrabold text-navy mb-3">
-          Inscriptos · {a.inscripciones.length}
-        </h2>
+        <div className="flex items-center gap-2 flex-wrap mb-3">
+          <h2 className="text-base font-extrabold text-navy">
+            Inscriptos · {a.inscripciones.length}
+          </h2>
+          {a.inscripciones.length > 0 && (
+            <div className="ml-auto flex gap-2">
+              <a
+                href={`/api/admin/audiencias/${a.id}/exportar?tipo=excel`}
+                className="px-3 py-1.5 rounded-lg bg-navy-2 text-white font-semibold text-xs"
+              >
+                ⬇ Descargar Excel
+              </a>
+              <a
+                href={`/api/admin/audiencias/${a.id}/exportar?tipo=documentos`}
+                className="px-3 py-1.5 rounded-lg border-2 border-navy text-navy font-semibold text-xs"
+              >
+                ⬇ Descargar documentos (ZIP)
+              </a>
+            </div>
+          )}
+        </div>
         {a.inscripciones.length === 0 ? (
           <div className="text-sm text-muted">Aún sin inscripciones.</div>
         ) : (
@@ -263,6 +281,11 @@ export default async function AudienciaAdminDetalle({
                 <span className="font-mono text-muted">DNI {i.dni}</span>
                 <span className="text-muted text-xs">{i.email}</span>
                 {i.telefono && <span className="text-muted text-xs">· {i.telefono}</span>}
+                {i.participacion && (
+                  <span className="text-xs font-semibold text-navy">
+                    · {i.participacion === "VIRTUAL" ? "💻 Virtual" : "🏛️ Presencial"}
+                  </span>
+                )}
                 {(i.borrador || !i.fotoDniUrl || !i.fotoDniDorsoUrl) && (
                   <span className="text-[10px] uppercase font-bold text-svc-red border border-svc-red/40 rounded-full px-2 py-0.5">
                     {i.borrador ? "Borrador" : "Sin foto DNI"}

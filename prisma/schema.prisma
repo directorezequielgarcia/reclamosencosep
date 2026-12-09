@@ -789,6 +789,7 @@ model InscripcionAudiencia {
   email       String
   telefono    String?
   comentario  String?
+  participacion String?        // "PRESENCIAL" | "VIRTUAL" (cómo va a participar el inscripto)
   createdAt   DateTime         @default(now())
 
   @@unique([audienciaId, dni])
