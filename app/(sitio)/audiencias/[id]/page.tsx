@@ -148,7 +148,7 @@ export default async function AudienciaDetallePublico({
                       {a.expedienteTitulo ?? "Expediente completo (PDF)"}
                     </div>
                     <div className="text-[11px] text-muted mt-0.5">
-                      Tomar vista del expediente
+                      MIRÁ EL EXPEDIENTE
                     </div>
                   </div>
                 </a>
@@ -169,7 +169,7 @@ export default async function AudienciaDetallePublico({
                       Orden del día de la audiencia (PDF)
                     </div>
                     <div className="text-[11px] text-muted mt-0.5">
-                      Temario y participantes confirmados
+                      MIRÁ EL ORDEN DEL DÍA
                     </div>
                   </div>
                 </a>
