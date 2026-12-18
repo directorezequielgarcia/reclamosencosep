@@ -718,6 +718,13 @@ export const CUADRO_JUN_2026: CuadroTarifario = {
   fuente:
     "Dictamen N° 02/2026 EnCoSeP (13/07/2026) — Boletín Oficial Municipal N° 076 (16/07/2026), págs. 25-26. Solo energía y alumbrado público; agua y cloacas sin cambios respecto de feb-2026.",
   energia: ENERGIA_JUN26,
+  // Gran usuario: la energía también sube a 162,5569 (el cargo fijo por kW y
+  // el cargo variable no cambian respecto de feb-2026).
+  granUsuario: {
+    cargoFijoPorKw: 37629.51,
+    cgoVariable: 154.9323,
+    energia: 162.5569,
+  },
   alumbradoPublico: {
     RESIDENCIAL: 8981.13,
     COMERCIAL: 26943.39,
@@ -729,8 +736,274 @@ export const CUADRO_JUN_2026: CuadroTarifario = {
   },
 };
 
+// ─────────────────────────────────────────────────────────────────────────
+// READECUACIÓN oct/nov 2026 — Exp. 042/2026 (energía y alumbrado) y 043/2026
+// (agua y cloacas). Pedido SCPL 12/11/2026, con dictamen FAVORABLE del
+// EnCoSeP (Dictámenes 19/2026 y 20/2026, 16/12/2026). Todavía no rige: falta
+// la aprobación de la Autoridad de Aplicación, por eso estado "PEDIDO" (la
+// calculadora lo muestra como comparación contra el vigente jun-2026).
+// Octubre: solo energía y alumbrado (+17,69%). Noviembre: energía y alumbrado
+// (+20,00%) y agua/cloacas (+21,50%). Cargos transcriptos de los cuadros
+// firmados por la SCPL (fs. 6-11 del Exp. 042 y fs. 3-5 del Exp. 043).
+// ─────────────────────────────────────────────────────────────────────────
+
+const ENERGIA_OCT26: CuadroTarifario["energia"] = {
+  RESIDENCIAL: [
+    { hasta: 150, cargoFijo: 14979.69, cgoVariable: 135.0714, energia: 168.9611 },
+    { hasta: 250, cargoFijo: 28656.79, cgoVariable: 135.0714, energia: 168.9611 },
+    { hasta: 400, cargoFijo: 39077.44, cgoVariable: 135.0714, energia: 168.9611 },
+    { hasta: 700, cargoFijo: 52103.26, cgoVariable: 135.0714, energia: 168.9611 },
+    { hasta: 1400, cargoFijo: 65129.07, cgoVariable: 135.0714, energia: 168.9611 },
+    { hasta: 2500, cargoFijo: 78154.89, cgoVariable: 135.0714, energia: 168.9611 },
+    { hasta: 4000, cargoFijo: 91180.7, cgoVariable: 202.6071, energia: 168.9611 },
+    { hasta: Infinity, cargoFijo: 104206.52, cgoVariable: 270.1429, energia: 168.9611 },
+  ],
+  ELECTROINTENSIVO: [
+    { hasta: 150, cargoFijo: 14979.69, cgoVariable: 94.55, energia: 168.9611 },
+    { hasta: 250, cargoFijo: 28656.79, cgoVariable: 81.0429, energia: 168.9611 },
+    { hasta: 400, cargoFijo: 39077.44, cgoVariable: 67.5357, energia: 168.9611 },
+    { hasta: 700, cargoFijo: 45590.35, cgoVariable: 54.0286, energia: 168.9611 },
+    { hasta: 1400, cargoFijo: 52103.26, cgoVariable: 54.0286, energia: 168.9611 },
+    { hasta: 2500, cargoFijo: 58616.17, cgoVariable: 54.0286, energia: 168.9611 },
+    { hasta: 4000, cargoFijo: 71641.98, cgoVariable: 54.0286, energia: 168.9611 },
+    { hasta: Infinity, cargoFijo: 78154.89, cgoVariable: 94.55, energia: 168.9611 },
+  ],
+  COMERCIAL: [
+    { hasta: 150, cargoFijo: 26051.63, cgoVariable: 182.3464, energia: 197.0437 },
+    { hasta: 400, cargoFijo: 39077.44, cgoVariable: 182.3464, energia: 197.0437 },
+    { hasta: 700, cargoFijo: 62523.91, cgoVariable: 182.3464, energia: 197.0437 },
+    { hasta: 1400, cargoFijo: 78154.89, cgoVariable: 182.3464, energia: 197.0437 },
+    { hasta: 2500, cargoFijo: 93785.87, cgoVariable: 182.3464, energia: 197.0437 },
+    { hasta: 4000, cargoFijo: 118534.91, cgoVariable: 303.9107, energia: 197.0437 },
+    { hasta: Infinity, cargoFijo: 145889.12, cgoVariable: 303.9107, energia: 197.0437 },
+  ],
+  OBRADOR: [
+    { hasta: 150, cargoFijo: 27354.21, cgoVariable: 209.3607, energia: 197.0437 },
+    { hasta: 400, cargoFijo: 45590.35, cgoVariable: 209.3607, energia: 197.0437 },
+    { hasta: 700, cargoFijo: 67734.24, cgoVariable: 209.3607, energia: 197.0437 },
+    { hasta: 1400, cargoFijo: 84667.8, cgoVariable: 209.3607, energia: 197.0437 },
+    { hasta: 2500, cargoFijo: 101601.35, cgoVariable: 209.3607, energia: 197.0437 },
+    { hasta: 4000, cargoFijo: 127652.98, cgoVariable: 364.6929, energia: 197.0437 },
+    { hasta: Infinity, cargoFijo: 156309.78, cgoVariable: 364.6929, energia: 197.0437 },
+  ],
+  ENTIDAD_SIN_FINES: [
+    { hasta: 150, cargoFijo: 14791.32, cgoVariable: 135.0714, energia: 197.0437 },
+    { hasta: 250, cargoFijo: 28296.45, cgoVariable: 135.0714, energia: 197.0437 },
+    { hasta: 400, cargoFijo: 38586.06, cgoVariable: 135.0714, energia: 197.0437 },
+    { hasta: 700, cargoFijo: 51448.08, cgoVariable: 135.0714, energia: 197.0437 },
+    { hasta: 1400, cargoFijo: 64310.1, cgoVariable: 135.0714, energia: 197.0437 },
+    { hasta: 2500, cargoFijo: 77172.13, cgoVariable: 135.0714, energia: 197.0437 },
+    { hasta: 4000, cargoFijo: 90034.15, cgoVariable: 202.6071, energia: 197.0437 },
+    { hasta: Infinity, cargoFijo: 102896.17, cgoVariable: 270.1429, energia: 197.0437 },
+  ],
+  ENTES_OFICIALES: [
+    { hasta: 150, cargoFijo: 26051.63, cgoVariable: 202.6071, energia: 197.0437 },
+    { hasta: 400, cargoFijo: 42333.9, cgoVariable: 202.6071, energia: 197.0437 },
+    { hasta: 700, cargoFijo: 65129.07, cgoVariable: 202.6071, energia: 197.0437 },
+    { hasta: 1400, cargoFijo: 81411.34, cgoVariable: 202.6071, energia: 197.0437 },
+    { hasta: 2500, cargoFijo: 97693.61, cgoVariable: 270.1429, energia: 197.0437 },
+    { hasta: 4000, cargoFijo: 113975.88, cgoVariable: 337.6786, energia: 197.0437 },
+    { hasta: Infinity, cargoFijo: 156309.78, cgoVariable: 337.6786, energia: 197.0437 },
+  ],
+  PEQUENA_INDUSTRIA: [
+    { hasta: 400, cargoFijo: 44939.06, cgoVariable: 175.5929, energia: 197.0437 },
+    { hasta: 700, cargoFijo: 59918.75, cgoVariable: 175.5929, energia: 197.0437 },
+    { hasta: 1400, cargoFijo: 74898.43, cgoVariable: 175.5929, energia: 197.0437 },
+    { hasta: 2500, cargoFijo: 89878.12, cgoVariable: 175.5929, energia: 197.0437 },
+    { hasta: 4000, cargoFijo: 109416.84, cgoVariable: 324.1714, energia: 197.0437 },
+    { hasta: Infinity, cargoFijo: 140678.8, cgoVariable: 324.1714, energia: 197.0437 },
+  ],
+};
+
+const ENERGIA_NOV26: CuadroTarifario["energia"] = {
+  RESIDENCIAL: [
+    { hasta: 150, cargoFijo: 15273.62, cgoVariable: 137.7218, energia: 171.3527 },
+    { hasta: 250, cargoFijo: 29219.1, cgoVariable: 137.7218, energia: 171.3527 },
+    { hasta: 400, cargoFijo: 39844.22, cgoVariable: 137.7218, energia: 171.3527 },
+    { hasta: 700, cargoFijo: 53125.63, cgoVariable: 137.7218, energia: 171.3527 },
+    { hasta: 1400, cargoFijo: 66407.04, cgoVariable: 137.7218, energia: 171.3527 },
+    { hasta: 2500, cargoFijo: 79688.45, cgoVariable: 137.7218, energia: 171.3527 },
+    { hasta: 4000, cargoFijo: 92969.86, cgoVariable: 206.5827, energia: 171.3527 },
+    { hasta: Infinity, cargoFijo: 106251.27, cgoVariable: 275.4436, energia: 171.3527 },
+  ],
+  ELECTROINTENSIVO: [
+    { hasta: 150, cargoFijo: 15273.62, cgoVariable: 96.4053, energia: 171.3527 },
+    { hasta: 250, cargoFijo: 29219.1, cgoVariable: 82.6331, energia: 171.3527 },
+    { hasta: 400, cargoFijo: 39844.22, cgoVariable: 68.8609, energia: 171.3527 },
+    { hasta: 700, cargoFijo: 46484.93, cgoVariable: 55.0887, energia: 171.3527 },
+    { hasta: 1400, cargoFijo: 53125.63, cgoVariable: 55.0887, energia: 171.3527 },
+    { hasta: 2500, cargoFijo: 59766.34, cgoVariable: 55.0887, energia: 171.3527 },
+    { hasta: 4000, cargoFijo: 73047.75, cgoVariable: 55.0887, energia: 171.3527 },
+    { hasta: Infinity, cargoFijo: 79688.45, cgoVariable: 96.4053, energia: 171.3527 },
+  ],
+  COMERCIAL: [
+    { hasta: 150, cargoFijo: 26562.82, cgoVariable: 185.9245, energia: 207.4702 },
+    { hasta: 400, cargoFijo: 39844.22, cgoVariable: 185.9245, energia: 207.4702 },
+    { hasta: 700, cargoFijo: 63750.76, cgoVariable: 185.9245, energia: 207.4702 },
+    { hasta: 1400, cargoFijo: 79688.45, cgoVariable: 185.9245, energia: 207.4702 },
+    { hasta: 2500, cargoFijo: 95626.14, cgoVariable: 185.9245, energia: 207.4702 },
+    { hasta: 4000, cargoFijo: 120860.81, cgoVariable: 309.8741, energia: 207.4702 },
+    { hasta: Infinity, cargoFijo: 148751.77, cgoVariable: 309.8741, energia: 207.4702 },
+  ],
+  OBRADOR: [
+    { hasta: 150, cargoFijo: 27890.96, cgoVariable: 213.4688, energia: 207.4702 },
+    { hasta: 400, cargoFijo: 46484.93, cgoVariable: 213.4688, energia: 207.4702 },
+    { hasta: 700, cargoFijo: 69063.32, cgoVariable: 213.4688, energia: 207.4702 },
+    { hasta: 1400, cargoFijo: 86329.15, cgoVariable: 213.4688, energia: 207.4702 },
+    { hasta: 2500, cargoFijo: 103594.98, cgoVariable: 213.4688, energia: 207.4702 },
+    { hasta: 4000, cargoFijo: 130157.8, cgoVariable: 371.8489, energia: 207.4702 },
+    { hasta: Infinity, cargoFijo: 159376.9, cgoVariable: 371.8489, energia: 207.4702 },
+  ],
+  ENTIDAD_SIN_FINES: [
+    { hasta: 150, cargoFijo: 15081.56, cgoVariable: 137.7218, energia: 207.4702 },
+    { hasta: 250, cargoFijo: 28851.68, cgoVariable: 137.7218, energia: 207.4702 },
+    { hasta: 400, cargoFijo: 39343.2, cgoVariable: 137.7218, energia: 207.4702 },
+    { hasta: 700, cargoFijo: 52457.6, cgoVariable: 137.7218, energia: 207.4702 },
+    { hasta: 1400, cargoFijo: 65572, cgoVariable: 137.7218, energia: 207.4702 },
+    { hasta: 2500, cargoFijo: 78686.4, cgoVariable: 137.7218, energia: 207.4702 },
+    { hasta: 4000, cargoFijo: 91800.8, cgoVariable: 206.5827, energia: 207.4702 },
+    { hasta: Infinity, cargoFijo: 104915.2, cgoVariable: 275.4436, energia: 207.4702 },
+  ],
+  ENTES_OFICIALES: [
+    { hasta: 150, cargoFijo: 26562.82, cgoVariable: 206.5827, energia: 207.4702 },
+    { hasta: 400, cargoFijo: 43164.58, cgoVariable: 206.5827, energia: 207.4702 },
+    { hasta: 700, cargoFijo: 66407.04, cgoVariable: 206.5827, energia: 207.4702 },
+    { hasta: 1400, cargoFijo: 83008.8, cgoVariable: 206.5827, energia: 207.4702 },
+    { hasta: 2500, cargoFijo: 99610.56, cgoVariable: 275.4436, energia: 207.4702 },
+    { hasta: 4000, cargoFijo: 116212.32, cgoVariable: 344.3045, energia: 207.4702 },
+    { hasta: Infinity, cargoFijo: 159376.9, cgoVariable: 344.3045, energia: 207.4702 },
+  ],
+  PEQUENA_INDUSTRIA: [
+    { hasta: 400, cargoFijo: 45820.86, cgoVariable: 179.0384, energia: 207.4702 },
+    { hasta: 700, cargoFijo: 61094.48, cgoVariable: 179.0384, energia: 207.4702 },
+    { hasta: 1400, cargoFijo: 76368.1, cgoVariable: 179.0384, energia: 207.4702 },
+    { hasta: 2500, cargoFijo: 91641.72, cgoVariable: 179.0384, energia: 207.4702 },
+    { hasta: 4000, cargoFijo: 111563.83, cgoVariable: 330.5324, energia: 207.4702 },
+    { hasta: Infinity, cargoFijo: 143439.21, cgoVariable: 330.5324, energia: 207.4702 },
+  ],
+};
+
+const AGUA_ESTIMADA_NOV26: Partial<Record<TipoUsuario, TramoAgua[]>> = {
+  RESIDENCIAL: [
+    { hasta: 35, cargoFijo: 36402.53, cgoVariable: 1638.11 },
+    { hasta: Infinity, cargoFijo: 40042.79, cgoVariable: 2123.48 },
+  ],
+  COMERCIAL: [
+    { hasta: 35, cargoFijo: 48536.71, cgoVariable: 1698.78 },
+    { hasta: Infinity, cargoFijo: 53390.38, cgoVariable: 2123.48 },
+  ],
+  INDUSTRIAL: [
+    { hasta: 35, cargoFijo: 60670.89, cgoVariable: 1820.13 },
+    { hasta: Infinity, cargoFijo: 72805.07, cgoVariable: 2244.82 },
+  ],
+  ENTES_OFICIALES: [
+    { hasta: 35, cargoFijo: 60670.89, cgoVariable: 1820.13 },
+    { hasta: Infinity, cargoFijo: 72805.07, cgoVariable: 2244.82 },
+  ],
+};
+
+const AGUA_MEDIDA_NOV26: Partial<Record<TipoUsuario, AguaMedidaCat>> = {
+  RESIDENCIAL: {
+    cargoFijo: 36402.5343,
+    tramos: [
+      { hasta: 30, precio: 1213.4178 },
+      { hasta: 75, precio: 1516.7723 },
+      { hasta: Infinity, precio: 2426.8356 },
+    ],
+  },
+  COMERCIAL: {
+    cargoFijo: 87366.0822,
+    tramos: [{ hasta: Infinity, precio: 2912.2027 }],
+  },
+  OBRADOR: {
+    cargoFijo: 94646.5891,
+    tramos: [{ hasta: Infinity, precio: 3154.8863 }],
+  },
+  ENTIDAD_SIN_FINES: {
+    cargoFijo: 72805.0685,
+    tramos: [{ hasta: Infinity, precio: 2426.8356 }],
+  },
+  ENTES_OFICIALES: {
+    cargoFijo: 101927.0959,
+    tramos: [{ hasta: Infinity, precio: 3397.5699 }],
+  },
+  INDUSTRIAL: {
+    cargoFijo: 126195.4521,
+    tramos: [{ hasta: Infinity, precio: 4246.9623 }],
+  },
+};
+
+export const CUADRO_OCT_2026: CuadroTarifario = {
+  ...CUADRO_JUN_2026,
+  id: "oct-2026",
+  nombre: "Readecuación tarifaria — octubre 2026",
+  expediente: "Exp. 042/2026",
+  vigenteDesde: "2026-10-01",
+  estado: "PEDIDO",
+  pdfUrl: "/tarifas/cuadro-tarifario-oct-2026.pdf",
+  fuente:
+    "Pedido de la SCPL (Notas 116922 y 116923, 12/11/2026) con dictamen favorable del EnCoSeP (Dictamen N° 19/2026, 16/12/2026). Pendiente de aprobación por la Autoridad de Aplicación y publicación en el Boletín Oficial.",
+  energia: ENERGIA_OCT26,
+  subsidioEnergia: {
+    ...CUADRO_JUN_2026.subsidioEnergia,
+    precioPorKwh: 112.9868,
+  },
+  subsidioNoResidencial: { precioPorKwh: 0, bienPublicoPorKwh: 112.9868 },
+  granUsuario: {
+    cargoFijoPorKw: 44287.77,
+    cgoVariable: 182.3464,
+    energia: 197.0437,
+  },
+  alumbradoPublico: {
+    RESIDENCIAL: 10105.73,
+    ENTIDAD_SIN_FINES: 10105.73,
+    COMERCIAL: 30317.24,
+    OBRADOR: 30317.24,
+    ENTES_OFICIALES: 121269.03,
+    PEQUENA_INDUSTRIA: 90951.78,
+    GRAN_USUARIO: 151586.31,
+  },
+};
+
+export const CUADRO_NOV_2026: CuadroTarifario = {
+  ...CUADRO_JUN_2026,
+  id: "nov-2026",
+  nombre: "Readecuación tarifaria — noviembre 2026",
+  expediente: "Exp. 042/2026 y 043/2026",
+  vigenteDesde: "2026-11-01",
+  estado: "PEDIDO",
+  pdfUrl: "/tarifas/cuadro-tarifario-nov-2026.pdf",
+  fuente:
+    "Pedido de la SCPL (Notas 116922 y 116923, 12/11/2026) con dictamen favorable del EnCoSeP (Dictámenes N° 19/2026 y 20/2026, 16/12/2026). Pendiente de aprobación por la Autoridad de Aplicación y publicación en el Boletín Oficial.",
+  energia: ENERGIA_NOV26,
+  subsidioEnergia: {
+    ...CUADRO_JUN_2026.subsidioEnergia,
+    precioPorKwh: 113.4936,
+  },
+  subsidioNoResidencial: { precioPorKwh: 0, bienPublicoPorKwh: 113.4936 },
+  granUsuario: {
+    cargoFijoPorKw: 45156.79,
+    cgoVariable: 185.9245,
+    energia: 207.4702,
+  },
+  alumbradoPublico: {
+    RESIDENCIAL: 10285.79,
+    ENTIDAD_SIN_FINES: 10285.79,
+    COMERCIAL: 30857.44,
+    OBRADOR: 30857.44,
+    ENTES_OFICIALES: 123429.83,
+    PEQUENA_INDUSTRIA: 92572.38,
+    GRAN_USUARIO: 154287.31,
+  },
+  aguaEstimada: AGUA_ESTIMADA_NOV26,
+  aguaMedida: AGUA_MEDIDA_NOV26,
+};
+
+
 /** Todos los cuadros conocidos, del más nuevo al más viejo. */
 export const CUADROS: CuadroTarifario[] = [
+  CUADRO_NOV_2026,
+  CUADRO_OCT_2026,
   CUADRO_JUN_2026,
   CUADRO_FEB_2026,
   CUADRO_ANTERIOR_AGO_2025,
@@ -738,7 +1011,9 @@ export const CUADROS: CuadroTarifario[] = [
 
 export function cuadroVigente(fecha = new Date()): CuadroTarifario {
   const iso = fecha.toISOString().slice(0, 10);
-  const vigentes = CUADROS.filter((c) => c.vigenteDesde <= iso).sort((a, b) =>
+  const vigentes = CUADROS.filter(
+    (c) => c.estado !== "PEDIDO" && c.vigenteDesde <= iso,
+  ).sort((a, b) =>
     a.vigenteDesde < b.vigenteDesde ? 1 : -1,
   );
   return vigentes[0] ?? CUADROS[0];
