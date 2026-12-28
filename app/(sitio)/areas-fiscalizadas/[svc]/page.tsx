@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SeccionHeader } from "@/components/ui/SeccionHeader";
 import { MigajasSitio, VolverInicio } from "@/components/ui/MigajasSitio";
+import { CronogramaResiduos } from "@/components/ui/CronogramaResiduos";
 import { ZorritoTour } from "@/components/tour/ZorritoTour";
 import { ZorritoGuia } from "@/components/tour/ZorritoGuia";
 import { LineaDetalle } from "@/components/tour/LineaDetalle";
@@ -503,6 +504,8 @@ export default async function AreaFiscalizadaPage({
             Hacer un reclamo →
           </Link>
         </section>
+
+        {svc === "residuos" && <CronogramaResiduos />}
 
         {/* HERRAMIENTAS DE FACTURA (solo Agua y Energía) */}
         {(svc === "agua" || svc === "energia") && (
