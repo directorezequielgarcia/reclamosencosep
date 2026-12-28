@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { destinoSeguro } from "@/lib/destino-seguro";
 import { BrandStripe } from "@/components/ui/BrandStripe";
 import { LogoEncosep } from "@/components/ui/LogoEncosep";
 import { FormCrearCuenta } from "./form";
@@ -8,9 +9,15 @@ import { ZorritoTour } from "@/components/tour/ZorritoTour";
 
 export const metadata = { title: "Crear cuenta · ENCOSEP" };
 
-export default async function CrearCuentaPage() {
+export default async function CrearCuentaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+  const sp = await searchParams;
+  const callbackUrl = destinoSeguro(sp.callbackUrl);
   const session = await auth();
-  if (session) redirect("/inicio");
+  if (session) redirect(callbackUrl);
 
   return (
     <main className="flex flex-1 items-stretch">
@@ -76,13 +83,13 @@ export default async function CrearCuentaPage() {
             </div>
 
             <div id="form-crear-cuenta">
-              <FormCrearCuenta />
+              <FormCrearCuenta callbackUrl={callbackUrl} />
             </div>
 
             <div className="text-xs text-muted text-center pt-3 border-t border-line">
               ¿Ya tenés cuenta?{" "}
               <Link
-                href="/ingresar"
+                href={`/ingresar?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                 className="text-navy font-bold underline underline-offset-4"
               >
                 Ingresar

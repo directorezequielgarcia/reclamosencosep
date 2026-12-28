@@ -5,12 +5,13 @@ import { crearCuenta, type CrearCuentaState } from "./actions";
 
 const initial: CrearCuentaState = {};
 
-export function FormCrearCuenta() {
+export function FormCrearCuenta({ callbackUrl = "/inicio" }: { callbackUrl?: string }) {
   const [state, action, pending] = useActionState(crearCuenta, initial);
   const c = state.campos ?? {};
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="callbackUrl" value={callbackUrl} />
       <label className="flex flex-col gap-1">
         <span className="text-xs font-semibold text-navy">DNI</span>
         <input

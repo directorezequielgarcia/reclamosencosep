@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { signIn } from "@/lib/auth";
+import { destinoSeguro } from "@/lib/destino-seguro";
 
 // Alta simplificada del reclamante: solo nombre + DNI.
 // La contraseña inicial es el propio DNI; el email/teléfono se piden adentro
@@ -40,6 +41,7 @@ export async function crearCuenta(
   const nombre = String(formData.get("nombre") ?? "");
   const apellido = String(formData.get("apellido") ?? "");
 
+  const destino = destinoSeguro(String(formData.get("callbackUrl") ?? ""));
   const previo = { dni, nombre, apellido };
 
   const parsed = RegistroSchema.safeParse({ dni, nombre, apellido });
@@ -77,8 +79,8 @@ export async function crearCuenta(
   await signIn("credentials", {
     dni: parsed.data.dni,
     password: parsed.data.dni,
-    redirectTo: "/inicio",
+    redirectTo: destino,
   });
 
-  redirect("/inicio");
+  redirect(destino);
 }

@@ -40,18 +40,33 @@ export default async function DictamenesVisitasPage() {
   const session = await auth();
   if (!session || !esDireccion(session.user.rol)) redirect("/admin");
 
-  const visitas = await prisma.visita.findMany({
+  const crudas = await prisma.visita.findMany({
     where: {
-      OR: [{ path: { startsWith: "/dictamenes-scpl" } }, { path: { startsWith: "descarga:/dictamenes-scpl" } }],
+      OR: [
+        { path: { startsWith: "/dictamenes-scpl" } },
+        { path: { startsWith: "acceso:/dictamenes-scpl" } },
+        { path: { startsWith: "descarga:" } },
+      ],
     },
     orderBy: { createdAt: "desc" },
     take: 500,
   });
+  const visitas = crudas.map((v) => {
+    const [base, u] = v.path.split("#u=");
+    const tipo = base.startsWith("descarga:") ? "descarga" : base.startsWith("acceso:") ? "acceso" : "puerta";
+    return { ...v, tipo, base, usuarioId: u ?? null };
+  });
+  const ids = [...new Set(visitas.map((v) => v.usuarioId).filter((x): x is string => !!x))];
+  const usuarios = await prisma.usuario.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, nombre: true, apellido: true, dni: true },
+  });
+  const quien = new Map(usuarios.map((u) => [u.id, `${u.apellido}, ${u.nombre} (DNI ${u.dni})`]));
 
-  const paginas = visitas.filter((v) => !v.path.startsWith("descarga:"));
-  const descargas = visitas.filter((v) => v.path.startsWith("descarga:"));
-  const unicos = new Set(visitas.map((v) => v.ipHash));
-  // Código corto por visitante (hash de IP): permite ver si repite sin guardar la IP.
+  const puertas = visitas.filter((v) => v.tipo === "puerta");
+  const accesos = visitas.filter((v) => v.tipo === "acceso");
+  const descargas = visitas.filter((v) => v.tipo === "descarga");
+  const identificados = new Set(visitas.map((v) => v.usuarioId).filter(Boolean));
   const codigo = (h: string) => h.slice(0, 6);
 
   return (
@@ -59,15 +74,16 @@ export default async function DictamenesVisitasPage() {
       <header>
         <h1 className="text-2xl font-extrabold text-navy">Visitas a Dictámenes SCPL</h1>
         <p className="text-sm text-muted mt-1">
-          Quién abrió la página <span className="font-mono">/dictamenes-scpl</span> y los PDF. Horarios de Comodoro
+          Quién llegó al link <span className="font-mono">/dictamenes-scpl</span>, quién ingresó con usuario y clave y qué PDF abrió. Horarios de Comodoro
           Rivadavia. El visitante se identifica con un código (hash de IP, no se guarda la IP). Últimos 500 registros.
         </p>
       </header>
 
-      <div className="grid grid-cols-3 gap-3">
-        <Kpi label="Aperturas de la página" valor={paginas.length} />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Kpi label="Llegaron al link (total)" valor={puertas.length} />
+        <Kpi label="Ingresaron con usuario" valor={accesos.length} />
         <Kpi label="PDF abiertos" valor={descargas.length} />
-        <Kpi label="Visitantes distintos" valor={unicos.size} />
+        <Kpi label="Usuarios distintos" valor={identificados.size} />
       </div>
 
       <section className="rounded-2xl border border-line bg-paper overflow-x-auto">
@@ -76,14 +92,15 @@ export default async function DictamenesVisitasPage() {
             <tr className="text-left text-[11px] uppercase tracking-wider text-muted border-b border-line">
               <th className="p-3">Fecha y hora</th>
               <th className="p-3">Qué hizo</th>
-              <th className="p-3">Visitante</th>
+              <th className="p-3">Usuario</th>
+              <th className="p-3">Código de equipo</th>
               <th className="p-3">Dispositivo</th>
             </tr>
           </thead>
           <tbody>
             {visitas.length === 0 && (
               <tr>
-                <td colSpan={4} className="p-6 text-center text-muted">
+                <td colSpan={5} className="p-6 text-center text-muted">
                   Todavía no hay visitas registradas.
                 </td>
               </tr>
@@ -92,10 +109,13 @@ export default async function DictamenesVisitasPage() {
               <tr key={v.id} className="border-b border-line last:border-0">
                 <td className="p-3 whitespace-nowrap">{fmt.format(v.createdAt)}</td>
                 <td className="p-3">
-                  {v.path.startsWith("descarga:")
-                    ? `Abrió PDF: ${v.path.split("/").pop()}`
-                    : "Abrió la página"}
+                  {v.tipo === "descarga"
+                    ? `Abrió PDF: ${v.base.replace("descarga:", "")}`
+                    : v.tipo === "acceso"
+                      ? "Ingresó y vio los dictámenes"
+                      : "Abrió el link (pantalla de acceso)"}
                 </td>
+                <td className="p-3 text-xs">{v.usuarioId ? (quien.get(v.usuarioId) ?? "—") : "No identificado"}</td>
                 <td className="p-3 font-mono text-xs">{codigo(v.ipHash)}</td>
                 <td className="p-3 text-xs">{dispositivo(v.userAgent)}</td>
               </tr>

@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // PDFs de dictámenes que se leen con fs desde una ruta protegida.
+  outputFileTracingIncludes: {
+    "/api/dictamenes-scpl/[archivo]": ["./private/dictamenes-scpl/**/*"],
+  },
   experimental: {
     serverActions: {
       // Vercel Hobby limita payloads de funciones a ~4.5 MB.

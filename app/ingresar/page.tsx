@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
+import { destinoSeguro } from "@/lib/destino-seguro";
 import { auth, signIn } from "@/lib/auth";
 import { BrandStripe } from "@/components/ui/BrandStripe";
 import { LogoEncosep } from "@/components/ui/LogoEncosep";
@@ -68,12 +69,11 @@ export default async function IngresarPage({
   }>;
 }) {
   const session = await auth();
-  if (session) redirect("/inicio");
-
   const sp = await searchParams;
+  if (session) redirect(destinoSeguro(sp.callbackUrl));
   const error = sp.error;
   const resetOk = sp.reset === "ok";
-  const callbackUrl = sp.callbackUrl ?? "/inicio";
+  const callbackUrl = destinoSeguro(sp.callbackUrl);
 
   // Perfil elegido (orienta, no autoriza). Si no viene o es "vecino", la
   // pantalla mantiene su cara clásica de Portal de Reclamos.
@@ -84,17 +84,18 @@ export default async function IngresarPage({
     "use server";
     const dni = String(formData.get("dni") ?? "").replace(/[.\s]/g, "");
     const password = String(formData.get("password") ?? "");
+    const destino = destinoSeguro(String(formData.get("callbackUrl") ?? ""));
     try {
       await signIn("credentials", {
         dni,
         password,
-        redirectTo: "/inicio",
+        redirectTo: destino,
       });
     } catch (e) {
       // Clave o DNI incorrectos: volver al formulario con el aviso, en vez de
       // mostrar la pantalla de error técnico. Otros errores (incluido el
       // redirect de un login exitoso) se relanzan.
-      if (e instanceof AuthError) redirect("/ingresar?error=1");
+      if (e instanceof AuthError) redirect(`/ingresar?error=1&callbackUrl=${encodeURIComponent(destino)}`);
       throw e;
     }
   }
@@ -202,7 +203,7 @@ export default async function IngresarPage({
               </p>
             </div>
 
-            <form action={login} className="flex flex-col gap-4">
+            <form id="form-login" action={login} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1">
                 <span className="text-xs font-semibold text-navy">
                   DNI{" "}
@@ -259,7 +260,7 @@ export default async function IngresarPage({
                 </Link>
                 {esVecino ? (
                   <Link
-                    href="/crear-cuenta"
+                    href={`/crear-cuenta?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                     className="text-navy font-semibold underline underline-offset-4"
                   >
                     Crear mi cuenta →
@@ -278,7 +279,7 @@ export default async function IngresarPage({
             >
               ← Volver al sitio institucional
             </Link>
-            <input type="hidden" value={callbackUrl} readOnly hidden />
+            <input type="hidden" name="callbackUrl" value={callbackUrl} form="form-login" readOnly hidden />
           </div>
         </div>
       </div>
