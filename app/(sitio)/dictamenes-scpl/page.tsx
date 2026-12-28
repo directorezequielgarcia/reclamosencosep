@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { SeccionHeader } from "@/components/ui/SeccionHeader";
+import { DICTAMENES_SLUGS } from "@/lib/dictamenes-scpl";
 import { ipDeRequest, registrarVisita } from "@/lib/visitas";
 
 // Página "no listada": no está enlazada en el menú ni en el home, y se pide a
@@ -11,21 +12,6 @@ export const metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 export const dynamic = "force-dynamic";
-
-const DICTAMENES = [
-  {
-    numero: "Dictamen 19/2026",
-    servicio: "Energía eléctrica",
-    detalle: "Dictamen favorable · Readecuación tarifaria SCPL (noviembre 2026)",
-    archivo: "dictamen-19-2026-energia-scpl.pdf",
-  },
-  {
-    numero: "Dictamen 20/2026",
-    servicio: "Saneamiento",
-    detalle: "Dictamen favorable · Readecuación tarifaria SCPL (noviembre 2026)",
-    archivo: "dictamen-20-2026-saneamiento-scpl.pdf",
-  },
-];
 
 const DESTINO = "/dictamenes-scpl";
 
@@ -74,21 +60,19 @@ export default async function DictamenesScplPage() {
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
-            {DICTAMENES.map((d) => (
-              <li key={d.archivo}>
-                <a
-                  href={`/api/dictamenes-scpl/${d.archivo}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+            {Object.entries(DICTAMENES_SLUGS).map(([archivo, d]) => (
+              <li key={archivo}>
+                <Link
+                  href={`/dictamenes-scpl/ver/${archivo}`}
                   className="block rounded-2xl border border-line bg-paper p-5 hover:shadow transition"
                 >
                   <div className="text-[11px] uppercase tracking-wider font-bold text-svc-orange">{d.servicio}</div>
                   <h3 className="text-lg font-extrabold text-navy mt-1">{d.numero}</h3>
                   <p className="text-sm text-muted mt-1">{d.detalle}</p>
                   <span className="inline-block mt-2 text-xs text-navy-2 font-bold underline underline-offset-4">
-                    Abrir PDF
+                    Leer dictamen
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

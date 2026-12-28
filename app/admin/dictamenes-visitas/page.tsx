@@ -74,7 +74,7 @@ export default async function DictamenesVisitasPage() {
       <header>
         <h1 className="text-2xl font-extrabold text-navy">Visitas a Dictámenes SCPL</h1>
         <p className="text-sm text-muted mt-1">
-          Quién llegó al link <span className="font-mono">/dictamenes-scpl</span>, quién ingresó con usuario y clave y qué PDF abrió. Horarios de Comodoro
+          Quién llegó al link <span className="font-mono">/dictamenes-scpl</span>, quién ingresó con usuario y clave y qué dictamen leyó. Horarios de Comodoro
           Rivadavia. El visitante se identifica con un código (hash de IP, no se guarda la IP). Últimos 500 registros.
         </p>
       </header>
@@ -82,7 +82,7 @@ export default async function DictamenesVisitasPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Kpi label="Llegaron al link (total)" valor={puertas.length} />
         <Kpi label="Ingresaron con usuario" valor={accesos.length} />
-        <Kpi label="PDF abiertos" valor={descargas.length} />
+        <Kpi label="Dictámenes leídos" valor={descargas.length} />
         <Kpi label="Usuarios distintos" valor={identificados.size} />
       </div>
 
@@ -110,7 +110,7 @@ export default async function DictamenesVisitasPage() {
                 <td className="p-3 whitespace-nowrap">{fmt.format(v.createdAt)}</td>
                 <td className="p-3">
                   {v.tipo === "descarga"
-                    ? `Abrió PDF: ${v.base.replace("descarga:", "")}`
+                    ? `Leyó: ${v.base.replace("descarga:", "")}`
                     : v.tipo === "acceso"
                       ? "Ingresó y vio los dictámenes"
                       : "Abrió el link (pantalla de acceso)"}

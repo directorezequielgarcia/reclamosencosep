@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // PDFs de dictámenes que se leen con fs desde una ruta protegida.
   outputFileTracingIncludes: {
-    "/api/dictamenes-scpl/[archivo]": ["./private/dictamenes-scpl/**/*"],
+    "/api/dictamenes-scpl/[archivo]/[pagina]": ["./private/dictamenes-scpl/*/*.jpg"],
   },
   experimental: {
     serverActions: {
