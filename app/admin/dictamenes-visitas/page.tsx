@@ -1,0 +1,117 @@
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { esDireccion } from "@/lib/admin";
+import { prisma } from "@/lib/prisma";
+
+export const metadata = { title: "Visitas a Dictámenes SCPL · Panel ENCOSEP" };
+export const dynamic = "force-dynamic";
+
+const TZ = "America/Argentina/Buenos_Aires";
+const fmt = new Intl.DateTimeFormat("es-AR", {
+  timeZone: TZ,
+  weekday: "short",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+function dispositivo(ua: string | null) {
+  if (!ua) return "—";
+  const so = /Android/i.test(ua)
+    ? "Android"
+    : /iPhone|iPad|iOS/i.test(ua)
+      ? "iPhone/iPad"
+      : /Windows/i.test(ua)
+        ? "Windows"
+        : /Mac OS/i.test(ua)
+          ? "Mac"
+          : /Linux/i.test(ua)
+            ? "Linux"
+            : "Otro";
+  const nav = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "";
+  const bot = /bot|crawl|spider|preview|whatsapp|facebookexternalhit/i.test(ua) ? " · bot/vista previa" : "";
+  return `${so}${nav ? " · " + nav : ""}${bot}`;
+}
+
+export default async function DictamenesVisitasPage() {
+  const session = await auth();
+  if (!session || !esDireccion(session.user.rol)) redirect("/admin");
+
+  const visitas = await prisma.visita.findMany({
+    where: {
+      OR: [{ path: { startsWith: "/dictamenes-scpl" } }, { path: { startsWith: "descarga:/dictamenes-scpl" } }],
+    },
+    orderBy: { createdAt: "desc" },
+    take: 500,
+  });
+
+  const paginas = visitas.filter((v) => !v.path.startsWith("descarga:"));
+  const descargas = visitas.filter((v) => v.path.startsWith("descarga:"));
+  const unicos = new Set(visitas.map((v) => v.ipHash));
+  // Código corto por visitante (hash de IP): permite ver si repite sin guardar la IP.
+  const codigo = (h: string) => h.slice(0, 6);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header>
+        <h1 className="text-2xl font-extrabold text-navy">Visitas a Dictámenes SCPL</h1>
+        <p className="text-sm text-muted mt-1">
+          Quién abrió la página <span className="font-mono">/dictamenes-scpl</span> y los PDF. Horarios de Comodoro
+          Rivadavia. El visitante se identifica con un código (hash de IP, no se guarda la IP). Últimos 500 registros.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-3 gap-3">
+        <Kpi label="Aperturas de la página" valor={paginas.length} />
+        <Kpi label="PDF abiertos" valor={descargas.length} />
+        <Kpi label="Visitantes distintos" valor={unicos.size} />
+      </div>
+
+      <section className="rounded-2xl border border-line bg-paper overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-[11px] uppercase tracking-wider text-muted border-b border-line">
+              <th className="p-3">Fecha y hora</th>
+              <th className="p-3">Qué hizo</th>
+              <th className="p-3">Visitante</th>
+              <th className="p-3">Dispositivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visitas.length === 0 && (
+              <tr>
+                <td colSpan={4} className="p-6 text-center text-muted">
+                  Todavía no hay visitas registradas.
+                </td>
+              </tr>
+            )}
+            {visitas.map((v) => (
+              <tr key={v.id} className="border-b border-line last:border-0">
+                <td className="p-3 whitespace-nowrap">{fmt.format(v.createdAt)}</td>
+                <td className="p-3">
+                  {v.path.startsWith("descarga:")
+                    ? `Abrió PDF: ${v.path.split("/").pop()}`
+                    : "Abrió la página"}
+                </td>
+                <td className="p-3 font-mono text-xs">{codigo(v.ipHash)}</td>
+                <td className="p-3 text-xs">{dispositivo(v.userAgent)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  );
+}
+
+function Kpi({ label, valor }: { label: string; valor: number }) {
+  return (
+    <div className="rounded-2xl border border-line bg-paper p-4">
+      <div className="text-3xl font-extrabold text-navy">{valor}</div>
+      <div className="text-xs text-muted mt-1">{label}</div>
+    </div>
+  );
+}

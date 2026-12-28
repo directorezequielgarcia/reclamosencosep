@@ -74,6 +74,9 @@ export default async function AdminLayout({
             {puedeVerNormativa(rol) && (
               <NavLink href="/admin/normativa">Normativa</NavLink>
             )}
+            {esDireccion(rol) && (
+              <NavLink href="/admin/dictamenes-visitas">Visitas Dictámenes</NavLink>
+            )}
             {puedeGestionarVencimientos(rol) && (
               <NavLink href="/admin/vencimientos">Vencimientos</NavLink>
             )}

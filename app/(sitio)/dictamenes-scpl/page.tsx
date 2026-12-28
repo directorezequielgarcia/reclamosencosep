@@ -1,4 +1,5 @@
 import { SeccionHeader } from "@/components/ui/SeccionHeader";
+import { EnlaceRastreado } from "@/components/ui/DescargaTracker";
 
 // Página "no listada": no está enlazada en el menú ni en el home, y se pide a
 // los buscadores que no la indexen. Solo accede quien tiene el link.
@@ -34,10 +35,8 @@ export default function DictamenesScplPage() {
         <ul className="flex flex-col gap-3">
           {DICTAMENES.map((d) => (
             <li key={d.href}>
-              <a
+              <EnlaceRastreado
                 href={d.href}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="block rounded-2xl border border-line bg-paper p-5 hover:shadow transition"
               >
                 <div className="text-[11px] uppercase tracking-wider font-bold text-svc-orange">
@@ -48,7 +47,7 @@ export default function DictamenesScplPage() {
                 <span className="inline-block mt-2 text-xs text-navy-2 font-bold underline underline-offset-4">
                   Abrir PDF
                 </span>
-              </a>
+              </EnlaceRastreado>
             </li>
           ))}
         </ul>
