@@ -1174,3 +1174,53 @@ model Norma {
   @@index([estado])
   @@index([digestoId])
 }
+
+// ─────────────────────────────────────────────
+// Cronogramas de higiene urbana (Barrio Limpio, Bateas diferenciales, etc.)
+// Los carga la UGEM (rol AUTORIDAD_APLICACION) o el Ente: descripción,
+// calendario día por día (barrios) y documentos adjuntos (PDF/Word/imagen).
+// Se publican en /areas-fiscalizadas/residuos cuando `publicado` es true.
+// ─────────────────────────────────────────────
+
+model CronogramaResiduos {
+  id          String                  @id @default(cuid())
+  tipo        String                  // BARRIO_LIMPIO | BATEAS | OTRO
+  titulo      String
+  descripcion String?
+  aviso       String?                 // recordatorio destacado (ej: "hasta 1 m3 por casa")
+  desde       DateTime?
+  hasta       DateTime?
+  publicado   Boolean                 @default(false)
+  autorId     String
+  dias        CronogramaResiduosDia[]
+  documentos  CronogramaResiduosDoc[]
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  @@index([publicado, hasta])
+}
+
+model CronogramaResiduosDia {
+  id           String             @id @default(cuid())
+  cronogramaId String
+  cronograma   CronogramaResiduos @relation(fields: [cronogramaId], references: [id], onDelete: Cascade)
+  fecha        DateTime
+  barrios      String             // uno por línea
+  feriado      Boolean            @default(false)
+  nota         String?
+
+  @@index([cronogramaId, fecha])
+}
+
+model CronogramaResiduosDoc {
+  id           String             @id @default(cuid())
+  cronogramaId String
+  cronograma   CronogramaResiduos @relation(fields: [cronogramaId], references: [id], onDelete: Cascade)
+  titulo       String
+  url          String
+  mimeType     String?
+  bytes        Int?
+  createdAt    DateTime           @default(now())
+
+  @@index([cronogramaId])
+}

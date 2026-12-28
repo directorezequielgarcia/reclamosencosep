@@ -53,6 +53,16 @@ const NOTAS: Acceso[] = [
   { emoji: "✉️", titulo: "Presentar nota", detalle: "Enviar una nota formal al ENCOSEP.", href: "/notas/nueva" },
 ];
 
+// Cronogramas de higiene urbana: los carga la UGEM (Autoridad de Aplicación) o el Ente.
+const CRONOGRAMAS: Acceso[] = [
+  {
+    emoji: "🗓️",
+    titulo: "Cronogramas de residuos",
+    detalle: "Cargar y publicar Barrio Limpio y Bateas diferenciales: descripción, calendario y documentos.",
+    href: "/institucional/cronogramas",
+  },
+];
+
 // Capacitación: videos, instructivos y guías.
 const CAPACITACION: Acceso[] = [
   { emoji: "🎓", titulo: "Capacitación", detalle: "Videos y guías para usar el sistema.", href: "/capacitacion" },
@@ -162,6 +172,8 @@ export default async function InstitucionalPage() {
 
         {/* Notas: bandeja de comunicación, para todos los perfiles */}
         <Seccion titulo="Notas" items={NOTAS} />
+
+        {(esAutoridad || esEnte) && <Seccion titulo="Publicar en la página" items={CRONOGRAMAS} />}
 
         {/* Capacitación: para todos los perfiles */}
         <Seccion titulo="Capacitación" items={CAPACITACION} />

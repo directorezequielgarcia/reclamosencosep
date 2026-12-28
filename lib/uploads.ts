@@ -536,3 +536,35 @@ export function validarUrlBlobDeVideo(url: string, prefijoEsperado: string): voi
     throw new Error("El video no corresponde a este reclamo");
   }
 }
+
+/** Guarda un documento adjunto de un cronograma de residuos (PDF/Word/Excel/imagen). */
+export async function guardarArchivoCronograma(
+  cronogramaId: string,
+  file: File,
+): Promise<UploadedFile> {
+  if (file.size === 0) throw new Error("Archivo vacío");
+  if (file.size > MAX_DOC_BYTES) {
+    throw new Error(`Archivo demasiado grande (máx ${MAX_DOC_BYTES / 1024 / 1024} MB)`);
+  }
+  if (file.type && !ALLOWED_DOC.has(file.type)) {
+    throw new Error(`Tipo de archivo no soportado: ${file.type}`);
+  }
+  const nombre = `${randomUUID()}${extDocFromMime(file.type)}`;
+
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await put(`cronogramas-residuos/${cronogramaId}/${nombre}`, file, {
+      access: "public",
+      contentType: file.type || "application/octet-stream",
+    });
+    return { url: blob.url, mimeType: file.type, bytes: file.size };
+  }
+
+  const dir = path.join(UPLOAD_ROOT, "cronogramas-residuos", cronogramaId);
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, nombre), Buffer.from(await file.arrayBuffer()));
+  return {
+    url: `/uploads/cronogramas-residuos/${cronogramaId}/${nombre}`,
+    mimeType: file.type,
+    bytes: file.size,
+  };
+}

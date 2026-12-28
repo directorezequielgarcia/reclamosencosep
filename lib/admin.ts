@@ -213,6 +213,14 @@ export function puedeVerConsultaReclamos(rol: Rol): boolean {
   return rol === "AUTORIDAD_APLICACION" || rol === "GESTOR_ENTE" || esDireccion(rol);
 }
 
+/**
+ * Puede cargar y publicar los cronogramas de higiene urbana (Barrio Limpio,
+ * Bateas diferenciales): la UGEM (Autoridad de Aplicación) y el Ente.
+ */
+export function puedeGestionarCronogramasResiduos(rol: Rol): boolean {
+  return rol === "AUTORIDAD_APLICACION" || rol === "GESTOR_ENTE" || esDireccion(rol);
+}
+
 /** Puede gestionar la fórmula de costo/km del contrato de Transporte (Grupo MR). */
 export function puedeGestionarFormulaTransporte(rol: Rol): boolean {
   return esDireccion(rol) || rol === "GESTOR_ENTE" || rol === "EXPEDIENTES";
