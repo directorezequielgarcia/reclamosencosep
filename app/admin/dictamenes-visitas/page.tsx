@@ -51,7 +51,16 @@ export default async function DictamenesVisitasPage() {
     orderBy: { createdAt: "desc" },
     take: 500,
   });
-  const visitas = crudas.map((v) => {
+  // El contador general anota cada apertura sin saber quién es; si el mismo equipo
+  // entró con usuario en esos segundos, esa fila anónima es la misma visita: se descarta.
+  const conUsuario = crudas.filter((v) => v.path.includes("#u=") && v.path.startsWith("acceso:"));
+  const depuradas = crudas.filter(
+    (v) =>
+      v.path.includes("#u=") ||
+      v.path.startsWith("descarga:") ||
+      !conUsuario.some((c) => c.ipHash === v.ipHash && Math.abs(c.createdAt.getTime() - v.createdAt.getTime()) <= 10_000),
+  );
+  const visitas = depuradas.map((v) => {
     const [base, u] = v.path.split("#u=");
     const tipo = base.startsWith("descarga:") ? "descarga" : base.startsWith("acceso:") ? "acceso" : "puerta";
     return { ...v, tipo, base, usuarioId: u ?? null };
@@ -80,7 +89,7 @@ export default async function DictamenesVisitasPage() {
       </header>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi label="Llegaron al link (total)" valor={puertas.length} />
+        <Kpi label="Llegaron al link sin ingresar" valor={puertas.length} />
         <Kpi label="Ingresaron con usuario" valor={accesos.length} />
         <Kpi label="Dictámenes leídos" valor={descargas.length} />
         <Kpi label="Usuarios distintos" valor={identificados.size} />
