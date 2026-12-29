@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DICTAMENES_SLUGS } from "@/lib/dictamenes-scpl";
+import { DICTAMENES_SLUGS, puedeDescargarDictamen } from "@/lib/dictamenes-scpl";
 import { ipDeRequest, registrarVisita } from "@/lib/visitas";
 
 export const metadata = { title: "Dictamen · ENCOSEP", robots: { index: false, follow: false } };
@@ -49,6 +49,15 @@ export default async function VerDictamenPage({ params }: { params: Promise<{ ar
           <div className="text-xs text-muted">{dic.servicio}</div>
         </div>
       </div>
+      {puedeDescargarDictamen(session.user.id) && (
+        <a
+          href={`/api/dictamenes-scpl/${archivo}/pdf`}
+          download
+          className="mb-4 inline-block px-5 py-2.5 rounded-lg bg-navy text-white text-sm font-bold"
+        >
+          Descargar PDF
+        </a>
+      )}
       <div className="flex flex-col gap-4">
         {Array.from({ length: dic.paginas }, (_, i) => i + 1).map((n) => (
           <div key={n} className="relative border border-line bg-white shadow-sm">

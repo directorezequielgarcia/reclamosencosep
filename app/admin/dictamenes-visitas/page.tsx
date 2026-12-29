@@ -119,7 +119,7 @@ export default async function DictamenesVisitasPage() {
                 <td className="p-3 whitespace-nowrap">{fmt.format(v.createdAt)}</td>
                 <td className="p-3">
                   {v.tipo === "descarga"
-                    ? `Leyó: ${v.base.replace("descarga:", "")}`
+                    ? `${v.base.endsWith(".pdf") ? "Descargó PDF" : "Leyó"}: ${v.base.replace("descarga:", "").replace(/\.pdf$/, "")}`
                     : v.tipo === "acceso"
                       ? "Ingresó y vio los dictámenes"
                       : "Abrió el link (pantalla de acceso)"}
